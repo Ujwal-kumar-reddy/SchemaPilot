@@ -26,7 +26,8 @@ async def investigation_app(postgres_schema, migrate, monkeypatch, anyio_backend
 
     def mock(request):
         if request.method == "GET":
-            return httpx.Response(200, json={"id": "fixture-model"})
+            assert request.url.raw_path == b"/openai/v1/models"
+            return httpx.Response(200, json={"object": "list", "data": [{"id": "fixture-model"}]})
         data = json.loads(request.content)
         incoming = json.loads(data["messages"][1]["content"])
         sent.append(incoming)

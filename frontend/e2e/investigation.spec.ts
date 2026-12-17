@@ -79,7 +79,7 @@ test('consents, handles a provider failure, and inspects cited evidence on a rea
   await expect(page.getByRole('heading', { name: 'AI migration investigation' })).toBeVisible()
   await expect(page.getByText('Connection unverified')).toBeVisible()
   await page.getByRole('button', { name: 'Check connection' }).click()
-  await expect(page.getByText('Connection verified')).toBeVisible()
+  await expect(page.getByText('Groq model listed')).toBeVisible()
   const start = page.getByRole('button', { name: 'Start investigation' })
   const consent = page.getByRole('checkbox', { name: /I consent/ })
   await expect(start).toBeDisabled()

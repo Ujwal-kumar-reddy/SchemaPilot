@@ -1,4 +1,5 @@
 type Status = 'available' | 'unavailable' | 'invalid_credentials' | 'model_unavailable' | 'rate_limited' | 'unverified'
+  | 'permission_denied' | 'network_error' | 'timeout' | 'invalid_response' | 'request_rejected'
 export type Provider = { provider: 'groq'; configuration: 'configured' | 'unconfigured'; availability: Status; model: string | null }
 export type Reason = 'clarity' | 'validation_detail' | 'rollout_sequence'
 export type MigrationFocus = 'sql_review' | 'rollback_limits' | 'test_scenarios'

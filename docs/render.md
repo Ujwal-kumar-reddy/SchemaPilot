@@ -75,6 +75,20 @@ git push -u origin main
 | POSTGRES_SSLROOTCERT | Leave unset for the Blueprint's private Render Postgres connection. |
 | SANDBOX_PROVISION_DSN, SANDBOX_EXECUTION_DSN | Leave unset. Testing requires separate verified sandbox infrastructure and a different deployment configuration. |
 
+## Verify the Groq connection
+
+The investigation screen checks the configured ID against Groq's active model catalog. It sends no project evidence during the check. A listed model confirms the catalog lookup succeeded. A completion can still be rejected by project or organization permissions or rate limits. [Model catalog](https://console.groq.com/docs/models) · [Model permissions](https://console.groq.com/docs/model-permissions)
+
+From the project root in an interactive PowerShell terminal with the backend dependencies installed, run the following. The script uses an existing process-scoped `GROQ_API_KEY` or prompts for the key with input hidden. Enter the key only at that prompt. The catalog command lists model IDs. The optional chat command requests one structured completion from each GPT-OSS model using fictional data and validates the output against the same schema and evidence rules as SchemaPilot. Both commands bypass the application and its database.
+
+~~~powershell
+$env:PYTHONPATH = 'backend'
+.\.venv\Scripts\python.exe deploy/check_groq.py
+.\.venv\Scripts\python.exe deploy/check_groq.py --chat
+~~~
+
+If Groq rejects the API key, check the value in the service's **Environment** settings. If it denies permission, check model permissions in the key's Groq project and organization. If the model is absent from the active catalog, choose an exact listed ID. Timeouts and rate limits warrant retrying after the service recovers or the limit resets. The diagnostic prints neither provider response bodies nor the key.
+
 ## Hosting assessment
 
 The December 18, 2026 local production-image smoke test used PostgreSQL 17.12 on a private Docker network and a web container with 512 MiB RAM, no extra swap, and half a CPU. Alembic applied all seven revisions to a clean database. Readiness returned HTTP 200, and a separate database query confirmed revision `0007_reports_workspace` and PostgreSQL TLS 1.3. The Linux web process used 128.0 MiB RSS at readiness and reached 155.5 MiB peak RSS during the smoke test. The container-wide peak was 176.7 MiB, including the smoke-test client and verification processes. Requests covered static assets, authentication and origin enforcement, an idempotent fictional demo, deterministic assessment and draft validation, four concurrent reads, and archived ML PDF generation. Sandbox simulation reported unavailable with no SQL execution. Experimental inference was unavailable, and archived evaluations remained accessible.

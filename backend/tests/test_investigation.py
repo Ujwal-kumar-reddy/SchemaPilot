@@ -27,39 +27,58 @@ def completion(payload, finish="stop"):
 
 
 @pytest.mark.anyio
-async def test_groq_verified_metadata_and_valid_json_contract():
+@pytest.mark.parametrize("model", ["ordinary-model", "openai/gpt-oss-20b", "openai/gpt-oss-120b"])
+async def test_groq_verified_metadata_and_valid_json_contract(model):
     def handle(request):
         assert request.url.host == "api.groq.com"
         assert request.headers["authorization"] == "Bearer fixture-key"
         if request.method == "GET":
-            assert request.url.path.endswith("/models/test-model")
-            return httpx.Response(200, json={"id": "test-model"})
+            assert request.url.raw_path == b"/openai/v1/models"
+            assert not request.content
+            return httpx.Response(200, json={"object": "list", "data": [
+                {"id": "other/model"}, {"id": model, "active": True},
+            ]})
+        assert request.url.raw_path == b"/openai/v1/chat/completions"
         body = json.loads(request.content)
         assert body["response_format"] == {"type": "json_object"}
-        assert body["model"] == "test-model"
+        assert body["model"] == model
+        if model.startswith("openai/"):
+            assert body["include_reasoning"] is False
+            assert body["reasoning_effort"] == "low"
+        else:
+            assert "include_reasoning" not in body and "reasoning_effort" not in body
         assert "untrusted data" in body["messages"][0]["content"]
         assert json.loads(body["messages"][1]["content"]) == {"test": "bounded structure"}
         return completion(generated())
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as client:
-        provider = GroqProvider(client, "fixture-key", "test-model")
+        provider = GroqProvider(client, "fixture-key", model)
         assert provider.status().availability == "unverified"
         assert (await provider.probe()).availability == "available"
         assert (await provider.generate({"test": "bounded structure"})).confirmed_findings == ["C1"]
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize(("status", "code", "calls"), [
-    (401, "provider_credentials", 1), (404, "provider_model", 1), (429, "provider_rate_limited", 1),
-    (500, "provider_unavailable", 2),
+@pytest.mark.parametrize(("status", "upstream", "code", "availability", "calls"), [
+    (401, None, "provider_credentials", "invalid_credentials", 1),
+    (403, "model_permission_blocked_org", "provider_permission", "permission_denied", 1),
+    (403, "model_permission_blocked_project", "provider_permission", "permission_denied", 1),
+    (404, "model_not_found", "provider_model", "model_unavailable", 1),
+    (400, "model_decommissioned", "provider_model", "model_unavailable", 1),
+    (404, None, "provider_request_rejected", "request_rejected", 1),
+    (400, "unsupported_value", "provider_request_rejected", "request_rejected", 1),
+    (400, "json_validate_failed", "provider_invalid_output", "invalid_response", 1),
+    (429, None, "provider_rate_limited", "rate_limited", 1),
+    (500, None, "provider_unavailable", "unavailable", 2),
 ])
-async def test_provider_failures_and_retry_budget(status, code, calls):
+async def test_provider_failures_and_retry_budget(status, upstream, code, availability, calls):
     count = 0
 
     def send(request):
         nonlocal count
         count += 1
-        return httpx.Response(status, headers={"Retry-After": "28"}, text="SHOULD_NOT_LEAK")
+        return httpx.Response(status, headers={"Retry-After": "28"},
+                              json={"error": {"code": upstream, "message": "SHOULD_NOT_LEAK"}})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
         provider = GroqProvider(client, "fixture-key", "fixture")
@@ -69,6 +88,37 @@ async def test_provider_failures_and_retry_budget(status, code, calls):
         assert "SHOULD_NOT_LEAK" not in str(failure.value)
         if status == 429:
             assert failure.value.retry_after == 28
+        assert (await provider.probe()).availability == availability
+        assert count == 2 * calls
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("data", "expected"), [
+    (b'{"object":"list","data":[]}', "model_unavailable"),
+    (b'{"object":"list","data":[{"id":"openai/gpt-oss-20b","active":false}]}', "model_unavailable"),
+    (b'{"object":"list","data":[{"id":"openai/gpt-oss-120b"}]}', "model_unavailable"),
+    (b'{"id":"openai/gpt-oss-20b"}', "invalid_response"),
+    (b'{"object":"list","data":[{"owned_by":"openai"}]}', "invalid_response"),
+    (b'html instead of JSON', "invalid_response"),
+])
+async def test_probe_distinguishes_absent_or_inactive_models_from_malformed_catalog(data, expected):
+    async with httpx.AsyncClient(transport=httpx.MockTransport(
+        lambda _: httpx.Response(200, content=data),
+    )) as client:
+        provider = GroqProvider(client, "fixture-key", "openai/gpt-oss-20b")
+        assert (await provider.probe()).availability == expected
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(("failure", "expected"), [
+    (httpx.ConnectError, "network_error"), (httpx.ReadTimeout, "timeout"),
+])
+async def test_probe_distinguishes_network_failure_from_timeout(failure, expected):
+    def send(request):
+        raise failure("fixture", request=request)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
+        assert (await GroqProvider(client, "fixture-key", "fixture").probe()).availability == expected
 
 
 @pytest.mark.anyio

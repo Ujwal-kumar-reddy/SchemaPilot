@@ -7,8 +7,10 @@ import { ReportDownloads } from '../components/ReportDownloads'
 import { investigationApi, type DraftScope, type Evidence, type Grounded, type MigrationFocus, type Provider, type Reason, type Report, type Saved } from '../services/investigation'
 
 const statuses: Record<Provider['availability'], string> = {
-  available: 'Connection verified', unavailable: 'Groq unavailable', invalid_credentials: 'Credentials or permissions rejected',
+  available: 'Groq model listed', unavailable: 'Groq unavailable', invalid_credentials: 'Groq rejected the API key',
   model_unavailable: 'Configured model unavailable', rate_limited: 'Groq rate limited', unverified: 'Connection unverified',
+  permission_denied: 'Groq permissions denied', network_error: 'Cannot reach Groq', timeout: 'Groq timed out',
+  invalid_response: 'Invalid response from Groq', request_rejected: 'Groq rejected the request',
 }
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'The investigation service could not complete the request.'
 const displayDate = (date: string) => new Date(date).toLocaleString()

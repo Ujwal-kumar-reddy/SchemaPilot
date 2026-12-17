@@ -114,5 +114,8 @@ class InvestigationSummary(BaseModel):
 class ProviderStatus(BaseModel):
     provider: Literal["groq"] = "groq"
     configuration: Literal["unconfigured", "configured"]
-    availability: Literal["unverified", "available", "unavailable", "invalid_credentials", "rate_limited", "model_unavailable"]
+    availability: Literal[
+        "unverified", "available", "unavailable", "invalid_credentials", "rate_limited", "model_unavailable",
+        "permission_denied", "network_error", "timeout", "invalid_response", "request_rejected",
+    ]
     model: str | None
