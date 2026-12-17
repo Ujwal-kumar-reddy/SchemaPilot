@@ -1,3 +1,4 @@
+import logging
 import re
 from dataclasses import dataclass
 
@@ -41,12 +42,15 @@ BUILTIN_TYPES = {
     "NUMERIC", "REAL", "SMALLINT", "TEXT", "TIME", "TIMESTAMP", "TIMESTAMPTZ", "UUID", "VARCHAR",
 }
 TYPE_PATTERN = re.compile(r"([A-Z ]+)(?:\(\s*\d{1,5}(?:\s*,\s*\d{1,5})?\s*\))?")
-LINK = re.compile(r"https?://|www\.|\x60{3}", re.I)
+LINK = re.compile(r"[a-z][a-z0-9+.-]*://|www\.|mailto:|javascript:|data:[^\s]|\x60{3}|"
+                  r"\]\s*\(|\]\s*\[|\]\s*:\s*\S|<\s*/?\s*a\b", re.I)
 IN_TEXT_REF = re.compile(r"\b[FCDS]\d+\b")
 UNVERIFIED_CERTAINTY = re.compile(
-    r"\b(?:will (?:definitely )?(?:fail|succeed)|guaranteed (?:safe|success)|safe to deploy|"
+    r"\b(?:will (?:(?:always|definitely) )?(?:fail|succeed|cause data loss)|cannot fail|"
+    r"guaranteed (?:safe|success)|safe to deploy|"
     r"rollback is safe|no dependenc(?:y|ies))\b", re.I,
 )
+logger = logging.getLogger(__name__)
 
 
 def type_family(raw):
@@ -156,7 +160,7 @@ def build_context(report, changes, before, after, store, registry, selected=None
     outbound = {
         "confirmed_schema_changes": remote_diff, "deterministic_risk_findings": remote_findings,
         "observed_dependency_paths": remote_paths, "experimental_ml": ml,
-        "retrieved_documentation": [item.model_dump(mode="json", exclude={"relevance", "verified_on"}) for item in citations],
+        "retrieved_documentation": documentation_evidence(citations),
         "missing_information": missing, "focus": reason or "initial_investigation",
         "migration_features": report.features.model_dump(),
         "schema_extraction": {"dialect": "postgresql", "before_tables": len(before.tables), "after_tables": len(after.tables),
@@ -165,22 +169,65 @@ def build_context(report, changes, before, after, store, registry, selected=None
     return InvestigationContext(outbound, local, citations, missing)
 
 
+def documentation_evidence(citations):
+    return [item.model_dump(mode="json", exclude={"url", "relevance", "verified_on"}) for item in citations]
+
+
+def grounding_failure(field, reason):
+    return ProviderFailure("provider_ungrounded", "Groq returned unsupported claims, references, or links.", 502,
+                           validation=(field, reason))
+
+
 def validate_grounding(generated: GeneratedInvestigation, context: InvestigationContext):
     valid = {item.id for item in context.local} | {item.id for item in context.citations}
     confirmed = {item.id for item in context.local if item.id.startswith(("C", "F"))}
-    if (not set(generated.confirmed_findings) <= confirmed
-            or len(set(generated.confirmed_findings)) != len(generated.confirmed_findings)):
-        raise ProviderFailure("provider_ungrounded", "Groq returned a finding reference outside the evidence bundle.", 502)
-    sections = [generated.summary, *generated.potential_impacts, *generated.recommendations,
-                *generated.migration_considerations, *generated.validation_steps]
-    for item in sections:
-        if (not set(item.evidence) <= valid or not any(ref[0] in "FCD" for ref in item.evidence)
-                or not set(IN_TEXT_REF.findall(item.text)) <= set(item.evidence)
-                or LINK.search(item.text) or UNVERIFIED_CERTAINTY.search(item.text)):
-            raise ProviderFailure("provider_ungrounded", "Groq returned unsupported claims, references, or links.", 502)
-    for text in [*generated.missing_information, *generated.limitations]:
-        if LINK.search(text) or UNVERIFIED_CERTAINTY.search(text) or not set(IN_TEXT_REF.findall(text)) <= valid:
-            raise ProviderFailure("provider_ungrounded", "Groq returned unsupported claims, references, or links.", 502)
+    if not set(generated.confirmed_findings) <= confirmed:
+        raise grounding_failure("confirmed_findings", "unknown_confirmed_reference")
+    if len(set(generated.confirmed_findings)) != len(generated.confirmed_findings):
+        raise grounding_failure("confirmed_findings", "duplicate_confirmed_reference")
+    sections = {"summary": [generated.summary], "potential_impacts": generated.potential_impacts,
+                "recommendations": generated.recommendations, "migration_considerations": generated.migration_considerations,
+                "validation_steps": generated.validation_steps}
+    for field, items in sections.items():
+        for index, item in enumerate(items):
+            location = f"{field}[{index}]"
+            if not set(item.evidence) <= valid:
+                raise grounding_failure(location, "unknown_evidence_reference")
+            if not any(ref[0] in "FCD" for ref in item.evidence):
+                raise grounding_failure(location, "missing_local_evidence")
+            validate_text(item.text, set(item.evidence), location)
+    for field in ("missing_information", "limitations"):
+        for index, text in enumerate(getattr(generated, field)):
+            validate_text(text, valid, f"{field}[{index}]")
+
+
+def validate_text(text, allowed, field):
+    if not set(IN_TEXT_REF.findall(text)) <= allowed:
+        raise grounding_failure(field, "unattached_inline_reference")
+    if LINK.search(text):
+        raise grounding_failure(field, "link_or_code_fence")
+    if UNVERIFIED_CERTAINTY.search(text):
+        raise grounding_failure(field, "unsupported_certainty")
+
+
+async def generate_grounded(provider, context):
+    confirmed = tuple(item.id for item in context.local if item.id.startswith(("F", "C")))
+    evidence = tuple(dict.fromkeys([*(item.id for item in context.local), *(item.id for item in context.citations)]))
+    correction = None
+    for attempt in (1, 2):
+        try:
+            generated = await provider.generate(context.outbound, confirmed_refs=confirmed, evidence_refs=evidence,
+                                                correction=correction)
+            validate_grounding(generated, context)
+            return generated
+        except ProviderFailure as error:
+            if error.code not in {"provider_invalid_output", "provider_ungrounded"}:
+                raise
+            field, reason = error.validation or ("completion", "invalid_provider_output")
+            logger.warning("investigation_validation_failed attempt=%d field=%s reason=%s", attempt, field, reason)
+            if attempt == 2:
+                raise
+            correction = f"{field}: {reason}. Use only allowed evidence, state uncertainty, and return valid JSON."
 
 
 def validation_queries(context):

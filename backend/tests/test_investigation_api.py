@@ -79,6 +79,7 @@ async def test_consented_investigation_over_real_imports_persists_and_is_owner_s
         assert sent[0]["observed_dependency_paths"]
         assert sent[0]["migration_features"]["removed_columns"] == 1
         assert report["retrieved_sources"] and report["missing_information"]
+        assert all("url" not in source for source in sent[0]["retrieved_documentation"])
         assert report["confirmed_findings"][0]["severity"]
         assert {item["id"] for item in report["confirmed_findings"]} == {
             item["id"] for item in report["supporting_evidence"] if item["id"].startswith(("F", "C"))
@@ -114,9 +115,14 @@ async def test_provider_failure_and_fabricated_citation_leave_deterministic_resu
         assert invalid.status_code == 502, invalid.text
         assert sent[0]["deterministic_risk_findings"][0]["rule"] == "DROP_COLUMN"
         assert any("Modifying Tables" in source["title"] for source in sent[0]["retrieved_documentation"])
+        assert len(sent) == 2 and sent[0] == sent[1]
         mode["response"] = "unavailable"
         unavailable = await owner.post(route, json=CONSENT)
         assert unavailable.status_code == 503
         assert "provider-secret-never-return" not in unavailable.text
-        assert (await owner.get(route)).json() == []
+        history = (await owner.get(route)).json()
+        assert len(history) == 2 and all(entry["status"] == "failed" for entry in history)
+        for entry in history:
+            assert (await owner.get(f"{route}/{entry['id']}")).status_code == 404
+            assert (await owner.get(f"{route}/{entry['id']}/export")).status_code == 404
         assert (await owner.get(f"{RISK}/{assessment}")).json() == details

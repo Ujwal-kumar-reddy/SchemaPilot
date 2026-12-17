@@ -109,6 +109,7 @@ class InvestigationSummary(BaseModel):
     model: str
     draft_id: UUID | None = None
     draft_version: int | None = None
+    status: Literal["completed", "failed"] = "completed"
 
 
 class ProviderStatus(BaseModel):

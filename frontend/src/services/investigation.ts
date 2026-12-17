@@ -11,6 +11,7 @@ export type Evidence = {
 }
 export type Citation = { id: string; title: string; url: string; version: string; excerpt: string; verified_on: string; relevance: number }
 export type Saved = { id: string; created_at: string; finding_id: string | null; model: string
+  status?: 'completed' | 'failed'
   draft_id?: string | null; draft_version?: number | null }
 export type Report = Saved & {
   summary: Grounded; confirmed_findings: Evidence[]; potential_impacts: Grounded[]

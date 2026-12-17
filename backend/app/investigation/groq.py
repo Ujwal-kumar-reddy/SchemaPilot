@@ -18,6 +18,9 @@ Select F or C references for confirmed findings. The server will render their or
 or infer database dependencies or alter deterministic severity. Public documentation supplements but does not establish
 application facts. Experimental ML is optional context and never a failure probability or supporting evidence.
 Attach at least one F, C or D reference to each item, including the summary. Phrase impacts as possibilities.
+Use the exact IDs in the allowed-reference lists. Prefer placing IDs only in evidence arrays and confirmed_findings.
+An S reference may supplement an item that already cites local evidence. Never copy a link or insert Markdown links or code fences.
+For missing_information and limitations, use plain text. Describe uncertainty without claiming dependencies are absent.
 Provide review-only mitigation, staged sequencing, and read-only validation intentions. Do not generate SQL scripts,
 claim safety, predict a confirmed failure, promise reversibility, reproduce identifiers, or add URLs or citations outside the reference IDs.
 If a migration draft is in scope, explain the anonymized DDL operation sequence, rollback concerns, or suggested
@@ -27,8 +30,9 @@ JSON schema: """
 
 
 class ProviderFailure(Exception):
-    def __init__(self, code, message, status=503, retry_after=None):
+    def __init__(self, code, message, status=503, retry_after=None, *, validation=None):
         self.code, self.message, self.status, self.retry_after = code, message, status, retry_after
+        self.validation = validation
         super().__init__(message)
 
 
@@ -74,7 +78,25 @@ class InvestigationProvider(Protocol):
     model: str
     def status(self) -> ProviderStatus: ...
     async def probe(self) -> ProviderStatus: ...
-    async def generate(self, context: dict) -> GeneratedInvestigation: ...
+    async def generate(self, context: dict, *, confirmed_refs=(), evidence_refs=(), correction=None) -> GeneratedInvestigation: ...
+
+
+def output_schema(confirmed_refs, evidence_refs):
+    def array(items):
+        return {"type": "array", "items": items}
+
+    def closed(properties):
+        return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+    text = {"type": "string"}
+    item = closed({"text": text, "evidence": array({"type": "string", "enum": list(evidence_refs)})})
+    return closed({
+        "summary": item,
+        "confirmed_findings": array({"type": "string", "enum": list(confirmed_refs)}),
+        "potential_impacts": array(item), "recommendations": array(item),
+        "migration_considerations": array(item), "validation_steps": array(item),
+        "missing_information": array(text), "limitations": array(text),
+    })
 
 
 class GroqProvider:
@@ -110,40 +132,57 @@ class GroqProvider:
             raise ProviderFailure("provider_invalid_output", "Groq returned an invalid model catalog.", 502) from None
         return frozenset(model.id for model in catalog.data if model.active)
 
-    async def generate(self, context):
+    async def generate(self, context, *, confirmed_refs=(), evidence_refs=(), correction=None):
         serialized = json.dumps(context, ensure_ascii=True, separators=(",", ":"))
         if len(serialized) > MAX_CONTEXT:
             raise ProviderFailure("investigation_context_limit", "The investigation exceeds the evidence budget.", 413)
+        instructions = PROMPT + json.dumps(GeneratedInvestigation.model_json_schema())
+        if confirmed_refs:
+            instructions += "\nAllowed confirmed findings: " + ", ".join(confirmed_refs)
+            instructions += "\nAllowed evidence IDs: " + ", ".join(evidence_refs)
+        if correction:
+            instructions += "\nRegenerate the entire JSON object. The first answer failed this validation check: " + correction
         payload = {
             "model": self.model, "temperature": 0.15, "max_completion_tokens": 2400,
             "response_format": {"type": "json_object"},
             "messages": [
-                {"role": "system", "content": PROMPT + json.dumps(GeneratedInvestigation.model_json_schema())},
+                {"role": "system", "content": instructions},
                 {"role": "user", "content": serialized},
             ],
         }
         if self.model in GPT_OSS_MODELS:
             payload.update(include_reasoning=False, reasoning_effort="low")
-        data = await self._request("POST", "/chat/completions", payload)
+            if confirmed_refs:
+                payload["response_format"] = {"type": "json_schema", "json_schema": {
+                    "name": "schema_pilot_investigation", "strict": True,
+                    "schema": output_schema(confirmed_refs, evidence_refs),
+                }}
+        data = await self._request("POST", "/chat/completions", payload, retries=0 if correction else 1)
         try:
             choice = data["choices"][0]
             if choice["finish_reason"] != "stop":
-                raise ValueError("Incomplete response")
+                raise ProviderFailure("provider_invalid_output", "Groq returned an incomplete investigation.", 502,
+                                      validation=("completion", "incomplete"))
             return GeneratedInvestigation.model_validate_json(choice["message"]["content"])
-        except (ValidationError, KeyError, TypeError, IndexError, ValueError):
-            raise ProviderFailure("provider_invalid_output", "Groq returned an incomplete or invalid investigation.", 502) from None
+        except ValidationError as error:
+            reason = "malformed_json" if error.errors(include_input=False)[0]["type"] == "json_invalid" else "invalid_schema"
+            raise ProviderFailure("provider_invalid_output", "Groq returned an invalid investigation.", 502,
+                                  validation=("completion", reason)) from None
+        except (KeyError, TypeError, IndexError):
+            raise ProviderFailure("provider_invalid_output", "Groq returned an invalid investigation envelope.", 502,
+                                  validation=("completion", "invalid_envelope")) from None
 
-    async def _request(self, method, path, payload=None):
+    async def _request(self, method, path, payload=None, *, retries=1):
         if self.status().configuration == "unconfigured":
             raise ProviderFailure("provider_unconfigured", "Configure a Groq key and model to investigate.")
         try:
             async with asyncio.timeout(24):
-                return await self._retry(method, path, payload)
+                return await self._retry(method, path, payload, retries)
         except TimeoutError:
             raise ProviderFailure("provider_timeout", "Groq did not respond before the investigation timed out.", 504) from None
 
-    async def _retry(self, method, path, payload):
-        for attempt in range(2):
+    async def _retry(self, method, path, payload, retries):
+        for attempt in range(retries + 1):
             delay = .25
             try:
                 async with self.client.stream(method, BASE + path, json=payload, follow_redirects=False,
@@ -175,6 +214,6 @@ class GroqProvider:
                 raise ProviderFailure("provider_invalid_output", "Groq returned an unreadable response.", 502) from None
             except httpx.RequestError:
                 error = ProviderFailure("provider_network", "SchemaPilot could not reach Groq.")
-            if attempt:
+            if attempt == retries:
                 raise error
             await asyncio.sleep(delay)

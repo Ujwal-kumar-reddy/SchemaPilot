@@ -2,35 +2,33 @@
 import argparse
 import asyncio
 from getpass import GetPassWarning, getpass
+import logging
 import os
 import re
+from uuid import uuid4
 import warnings
 
 import httpx
 
 from app.investigation.documentation import PROVIDERS, VectorStore
-from app.investigation.evidence import InvestigationContext, validate_grounding
+from app.intelligence.compare import compare_schemas
+from app.intelligence.extract import InputFile, extract_schema
+from app.investigation.evidence import build_context, generate_grounded
 from app.investigation.groq import GPT_OSS_MODELS, GroqProvider, ProviderFailure
-from app.investigation.schema import LocalEvidence
+from app.ml.service import Registry
+from app.risk.engine import assess
 
 MODEL_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:-]{0,119}")
 
 
 def fictional_context():
-    change = LocalEvidence(id="C1", description="A fictional migration removes an optional text column.")
-    citations = VectorStore(PROVIDERS["word-hash.v1"]).retrieve(["PostgreSQL drop column dependencies ALTER TABLE"], limit=2)
-    outbound = {
-        "confirmed_schema_changes": [{"id": change.id, "operation": "drop_column", "table": "table-1",
-                                      "column": "column-2", "description": change.description}],
-        "deterministic_risk_findings": [],
-        "observed_dependency_paths": [],
-        "experimental_ml": None,
-        "retrieved_documentation": [item.model_dump(mode="json", exclude={"relevance", "verified_on"})
-                                    for item in citations],
-        "missing_information": ["Application usage of the column is unknown."],
-        "focus": "initial_investigation",
-    }
-    return InvestigationContext(outbound, [change], citations, outbound["missing_information"])
+    before = extract_schema([InputFile(uuid4(), "before.sql", "sql", b"""
+        CREATE TABLE fictional_booking (id int DEFAULT 1, a text, b text, c text, d text);
+        CREATE INDEX fictional_idx ON fictional_booking(id);
+    """)])
+    after = extract_schema([InputFile(uuid4(), "after.sql", "sql", b"CREATE TABLE fictional_booking (id int);")])
+    return build_context(assess(before, after), compare_schemas(before, after), before, after,
+                         VectorStore(PROVIDERS["word-hash.v1"]), Registry(False))
 
 
 async def check(key, models, chat):
@@ -51,8 +49,7 @@ async def check(key, models, chat):
                 failed = True
                 continue
             try:
-                generated = await GroqProvider(client, key, model).generate(context.outbound)
-                validate_grounding(generated, context)
+                await generate_grounded(GroqProvider(client, key, model), context)
                 print(f"{model}: live chat, structured JSON and evidence validation passed")
             except ProviderFailure as error:
                 print(f"{model}: {error.code}. {error}")
@@ -61,6 +58,7 @@ async def check(key, models, chat):
 
 
 def main():
+    logging.basicConfig(level=logging.WARNING)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chat", action="store_true", help="Send one fictional evidence bundle per selected model.")
     parser.add_argument("--model", action="append", help="Limit chat to this model ID. Repeat for additional models.")

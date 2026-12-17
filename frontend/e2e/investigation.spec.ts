@@ -54,7 +54,9 @@ test('consents, handles a provider failure, and inspects cited evidence on a rea
   const providerGate = new Promise<void>((resolve) => { releaseProvider = resolve })
   await page.route('**' + path, async (route) => {
     if (route.request().method() === 'GET') {
-      await route.fulfill({ json: [] })
+      await route.fulfill({ json: attempts ? [{
+        id: 'fixture-failed', created_at: '2026-12-14T09:00:00Z', model, finding_id: null, status: 'failed',
+      }] : [] })
       return
     }
     attempts += 1
@@ -88,6 +90,7 @@ test('consents, handles a provider failure, and inspects cited evidence on a rea
   await expect(page.getByText('Investigating evidence…')).toBeVisible()
   releaseProvider()
   await expect(page.getByRole('alert')).toHaveText('Groq is temporarily unavailable.')
+  await expect(page.getByText('Failed ·')).toBeVisible()
   await expect(start).toBeDisabled()
   await consent.check()
   await start.click()

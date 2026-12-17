@@ -1,5 +1,8 @@
 import json
+from collections import Counter
 from datetime import date
+from pathlib import Path
+from runpy import run_path
 from urllib.parse import urldefrag
 
 import httpx
@@ -7,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.investigation.documentation import CATALOG, PROVIDERS, VectorStore, ingest
-from app.investigation.evidence import InvestigationContext, type_family, validate_grounding
+from app.investigation.evidence import InvestigationContext, generate_grounded, type_family, validate_grounding
 from app.investigation.groq import GroqProvider, ProviderFailure
 from app.investigation.schema import GeneratedInvestigation, InvestigationRequest, LocalEvidence
 
@@ -180,3 +183,79 @@ def test_grounding_rejects_fabricated_references_and_claims():
         InvestigationRequest.model_validate({"consent": "true", "consent_version": "investigation-disclosure.v1"})
     assert type_family("PASSWORD type_prompt") == "unknown_or_custom"
     assert type_family("VARCHAR(42)") == "varchar"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("model", ["openai/gpt-oss-20b", "openai/gpt-oss-120b"])
+@pytest.mark.parametrize(("first", "diagnostic"), [
+    ("valid", None),
+    ("missing_ref", "unknown_evidence_reference"),
+    ("inline_ref", "unattached_inline_reference"),
+    ("docs_only", "missing_local_evidence"),
+    ("copied_url", "link_or_code_fence"),
+    ("markdown", "link_or_code_fence"),
+    ("certainty", "unsupported_certainty"),
+    ("malformed", "malformed_json"),
+])
+async def test_six_finding_strict_contract_and_corrected_output(model, first, diagnostic, caplog):
+    diagnostic_script = Path(__file__).resolve().parents[2] / "deploy" / "check_groq.py"
+    context = run_path(str(diagnostic_script))["fictional_context"]()
+    assert Counter(item["severity"] for item in context.outbound["deterministic_risk_findings"]) == {"high": 4, "medium": 2}
+    assert context.citations
+    assert all("url" not in source for source in context.outbound["retrieved_documentation"])
+    calls = []
+    marker = "private-response-marker"
+
+    def send(request):
+        payload = json.loads(request.content)
+        calls.append(payload)
+        if len(calls) > 1 or first == "valid":
+            return completion(generated("F1", "S1"))
+        answer = generated("F1", "S1")
+        if first == "malformed":
+            return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": marker}}]})
+        summary = answer["summary"]
+        answer["summary"] = {
+            "missing_ref": {"text": marker, "evidence": ["F1", "F99"]},
+            "inline_ref": {"text": marker + " See F2.", "evidence": ["F1"]},
+            "docs_only": {"text": marker, "evidence": ["S1"]},
+            "copied_url": {"text": marker + " " + str(context.citations[0].url), "evidence": ["F1", "S1"]},
+            "markdown": {"text": marker + " [private](/outside)", "evidence": ["F1"]},
+            "certainty": {"text": marker + " This migration will fail.", "evidence": ["F1"]},
+        }[first]
+        return completion(answer)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
+        result = await generate_grounded(GroqProvider(client, "fixture-key", model), context)
+    assert result.confirmed_findings == ["F1"]
+    assert len(calls) == (1 if first == "valid" else 2)
+    format_ = calls[0]["response_format"]
+    assert format_["type"] == "json_schema" and format_["json_schema"]["strict"] is True
+    properties = format_["json_schema"]["schema"]["properties"]
+    allowed = properties["confirmed_findings"]["items"]["enum"]
+    assert "F6" in allowed and "S1" not in allowed and "F99" not in allowed
+    assert "S1" in properties["summary"]["properties"]["evidence"]["items"]["enum"]
+    if diagnostic:
+        assert f"reason={diagnostic}" in caplog.text
+        assert calls[0]["messages"][1] == calls[1]["messages"][1]
+        assert diagnostic in calls[1]["messages"][0]["content"]
+        assert marker not in json.dumps(calls[1]) and marker not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_correction_is_not_retried_after_transport_error(caplog):
+    context = InvestigationContext({}, [LocalEvidence(id="C1", description="Known change")], [], [])
+    count = 0
+
+    def send(request):
+        nonlocal count
+        count += 1
+        if count == 1:
+            return completion(generated("C99"))
+        return httpx.Response(503)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
+        with pytest.raises(ProviderFailure) as failure:
+            await generate_grounded(GroqProvider(client, "fixture-key", "openai/gpt-oss-120b"), context)
+    assert failure.value.code == "provider_unavailable" and count == 2
+    assert "unknown_confirmed_reference" in caplog.text

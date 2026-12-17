@@ -1,6 +1,6 @@
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from ..auth.rate_limit import enforce_limits
@@ -14,6 +14,7 @@ from .schema import InvestigationReport, InvestigationSummary
 
 MAX_SAVED = 20
 MAX_REPORT = 100_000
+FAILURE_STATUS = Investigation.report["status"].astext
 
 
 def authorize(db, owner, analysis_id):
@@ -25,7 +26,7 @@ def authorize(db, owner, analysis_id):
 def load_report(db, analysis_id, report_id):
     saved = db.scalar(select(Investigation).where(Investigation.analysis_id == analysis_id,
                                                   Investigation.id == report_id))
-    if saved is None:
+    if saved is None or saved.report.get("status") == "failed":
         reject("investigation_not_found", "Investigation not found.", 404)
     return InvestigationReport.model_validate(saved.report)
 
@@ -40,15 +41,19 @@ def history(engine, owner, analysis_id):
     with Session(engine) as db:
         authorize(db, owner, analysis_id)
         rows = db.execute(select(Investigation, Investigation.report["draft_id"].astext,
-                                 Investigation.report["draft_version"].astext).where(Investigation.analysis_id == analysis_id)
-                          .order_by(Investigation.created_at.desc(), Investigation.id).limit(MAX_SAVED))
+                                 Investigation.report["draft_version"].astext, FAILURE_STATUS)
+                          .where(Investigation.analysis_id == analysis_id)
+                          .order_by(Investigation.created_at.desc(), Investigation.id).limit(2 * MAX_SAVED))
         return [InvestigationSummary(id=row.id, created_at=row.created_at, finding_id=row.finding_id,
-                                     model=row.model, draft_id=draft_id, draft_version=draft_version)
-                for row, draft_id, draft_version in rows]
+                                     model=row.model, draft_id=draft_id, draft_version=draft_version,
+                                     status="failed" if status == "failed" else "completed")
+                for row, draft_id, draft_version, status in rows]
 
 
 def ensure_capacity(db, analysis_id):
-    count = db.scalar(select(func.count(Investigation.id)).where(Investigation.analysis_id == analysis_id))
+    count = db.scalar(select(func.count(Investigation.id)).where(
+        Investigation.analysis_id == analysis_id, FAILURE_STATUS.is_distinct_from("failed"),
+    ))
     if count >= MAX_SAVED:
         reject("investigation_quota", "This assessment has reached its saved investigation limit.", 409)
 
@@ -110,3 +115,20 @@ def save(engine, owner, report):
         ensure_capacity(db, report.analysis_id)
         db.add(Investigation(id=report.id, analysis_id=report.analysis_id, finding_id=report.finding_id,
                              created_at=report.created_at, model=report.model, report=report.model_dump(mode="json")))
+
+
+def save_failure(engine, owner, analysis_id, payload, model, consented_at):
+    with Session(engine) as db, db.begin():
+        authorize(db, owner, analysis_id)
+        locked = db.scalar(select(RiskAnalysis.id).where(RiskAnalysis.id == analysis_id).with_for_update())
+        if locked is None:
+            return
+        older = (select(Investigation.id)
+                 .where(Investigation.analysis_id == analysis_id, FAILURE_STATUS == "failed")
+                 .order_by(Investigation.created_at.desc(), Investigation.id).offset(MAX_SAVED - 1))
+        db.execute(delete(Investigation).where(Investigation.id.in_(older)))
+        db.add(Investigation(id=uuid4(), analysis_id=analysis_id, finding_id=payload.finding_id,
+                             model=model, created_at=consented_at, report={
+                                 "status": "failed", "draft_id": str(payload.draft_id) if payload.draft_id else None,
+                                 "draft_version": payload.draft_version,
+                             }))

@@ -66,7 +66,7 @@ def analytics(engine, owner, days, repository, severity, include_demo, kind, off
         ).cte("visible_drafts")
         investigations = select(Investigation.id, Investigation.analysis_id, Investigation.created_at, Investigation.model,
                                 risk.c.before_name, risk.c.after_name).join(risk, risk.c.id == Investigation.analysis_id).where(
-            *severity_filter, *recent(Investigation.created_at),
+            *severity_filter, *recent(Investigation.created_at), Investigation.report["status"].astext.is_distinct_from("failed"),
         ).cte("visible_investigations")
 
         def count(source, condition=None):

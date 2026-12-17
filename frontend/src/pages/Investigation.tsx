@@ -155,7 +155,15 @@ function Workspace({ analysis, finding, scope, initialReport }: {
     const regenerate = report && reason
     setConsent(false)
     void runAction('investigating', async (signal) => {
-      const result = await investigationApi.run(analysis, finding, regenerate ? report.id : null, reason || null, signal, scope, focus)
+      let result: Report
+      try {
+        result = await investigationApi.run(analysis, finding, regenerate ? report.id : null, reason || null, signal, scope, focus)
+      } catch (failure) {
+        if (!signal.aborted) {
+          await investigationApi.history(analysis, signal).then(setSaved, () => undefined)
+        }
+        throw failure
+      }
       setSaved((previous) => [result, ...previous])
       setReport(result)
       setReason('')
@@ -184,7 +192,7 @@ function Workspace({ analysis, finding, scope, initialReport }: {
               <option value="rollout_sequence">Clarify rollout sequence</option>
             </select>
           </label>}
-          <p id="investigation-disclosure">Groq receives anonymized schema changes, rule findings, dependency shapes, feature counts, optional experimental scores, and public excerpts.{scope && ' For this draft it also receives operation kinds and validation status.'} SQL, object names, paths, literal values, and credentials stay in SchemaPilot.</p>
+          <p id="investigation-disclosure">Groq receives anonymized schema changes, rule findings, dependency shapes, feature counts, optional experimental scores, and public excerpts.{scope && ' For this draft it also receives operation kinds and validation status.'} If Groq returns an invalid answer, SchemaPilot may resend this same evidence once with a correction instruction. SQL, object names, paths, literal values, and credentials stay in SchemaPilot.</p>
           <label className="investigation-consent"><input type="checkbox" checked={consent} disabled={!!busy}
             aria-describedby="investigation-disclosure" onChange={(event) => setConsent(event.target.checked)} />
             I consent to sending this evidence to Groq for this request.</label>
@@ -207,12 +215,13 @@ function Workspace({ analysis, finding, scope, initialReport }: {
         <h3>Saved investigations</h3>
         {!history.length && <p>No saved investigations in this scope.</p>}
         <ul className="investigation-list">{history.map((item) => <li key={item.id}>
-          <button type="button" className="button button-outline button-small" disabled={!!busy || report?.id === item.id}
+          {item.status === 'failed' ? <span>Failed · <time dateTime={item.created_at}>{displayDate(item.created_at)}</time></span>
+          : <button type="button" className="button button-outline button-small" disabled={!!busy || report?.id === item.id}
             onClick={() => { void runAction('loading', async (signal) => {
               setReport(await investigationApi.report(analysis, item.id, signal))
               setReason('')
               setConsent(false)
-            }) }}><time dateTime={item.created_at}>{displayDate(item.created_at)}</time></button>
+            }) }}><time dateTime={item.created_at}>{displayDate(item.created_at)}</time></button>}
         </li>)}</ul>
       </section>
     </div>
