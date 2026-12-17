@@ -1,0 +1,1 @@
+"""Deterministic PostgreSQL migration assessment."""

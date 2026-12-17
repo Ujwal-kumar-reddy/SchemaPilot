@@ -1,0 +1,266 @@
+{
+  "selected": "logistic",
+  "rationale": "In order of complexity, promotion requires at least +0.04 validation macro F1, no loss of high-risk recall or macro precision, and at most +0.05 Brier loss.",
+  "validation": {
+    "dummy": {
+      "accuracy": 0.2857142857142857,
+      "macro_precision": 0.09523809523809523,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.14814814814814814,
+      "brier": 0.6740275182605743,
+      "macro_average_precision": 0.3333333333333333,
+      "macro_roc_auc": 0.5,
+      "confusion": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "classes": {
+        "low": {
+          "precision": 0.2857142857142857,
+          "recall": 1.0,
+          "f1": 0.4444444444444444,
+          "support": 2,
+          "average_precision": 0.2857142857142857,
+          "roc_auc": 0.5
+        },
+        "medium": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3,
+          "average_precision": 0.42857142857142855,
+          "roc_auc": 0.5
+        },
+        "high": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2,
+          "average_precision": 0.2857142857142857,
+          "roc_auc": 0.5
+        }
+      }
+    },
+    "logistic": {
+      "accuracy": 0.2857142857142857,
+      "macro_precision": 0.2333333333333333,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.2619047619047619,
+      "brier": 0.5852262961122883,
+      "macro_average_precision": 0.5031746031746032,
+      "macro_roc_auc": 0.6166666666666667,
+      "confusion": [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "classes": {
+        "low": {
+          "precision": 0.2,
+          "recall": 0.5,
+          "f1": 0.2857142857142857,
+          "support": 2,
+          "average_precision": 0.26666666666666666,
+          "roc_auc": 0.39999999999999997
+        },
+        "medium": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3,
+          "average_precision": 0.6,
+          "roc_auc": 0.75
+        },
+        "high": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5,
+          "support": 2,
+          "average_precision": 0.6428571428571428,
+          "roc_auc": 0.7000000000000001
+        }
+      }
+    },
+    "tree": {
+      "accuracy": 0.42857142857142855,
+      "macro_precision": 0.4444444444444444,
+      "macro_recall": 0.5,
+      "macro_f1": 0.38888888888888884,
+      "brier": 0.7440067624683009,
+      "macro_average_precision": 0.4682539682539682,
+      "macro_roc_auc": 0.5750000000000001,
+      "confusion": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "classes": {
+        "low": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 2,
+          "average_precision": 0.3333333333333333,
+          "roc_auc": 0.6
+        },
+        "medium": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3,
+          "average_precision": 0.42857142857142855,
+          "roc_auc": 0.375
+        },
+        "high": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2,
+          "average_precision": 0.6428571428571428,
+          "roc_auc": 0.75
+        }
+      }
+    },
+    "forest": {
+      "accuracy": 0.42857142857142855,
+      "macro_precision": 0.4444444444444444,
+      "macro_recall": 0.5,
+      "macro_f1": 0.38888888888888884,
+      "brier": 0.6850161455281537,
+      "macro_average_precision": 0.4698412698412698,
+      "macro_roc_auc": 0.5333333333333333,
+      "confusion": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "classes": {
+        "low": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 2,
+          "average_precision": 0.26666666666666666,
+          "roc_auc": 0.39999999999999997
+        },
+        "medium": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3,
+          "average_precision": 0.5,
+          "roc_auc": 0.5
+        },
+        "high": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2,
+          "average_precision": 0.6428571428571428,
+          "roc_auc": 0.7000000000000001
+        }
+      }
+    },
+    "xgboost": {
+      "accuracy": 0.42857142857142855,
+      "macro_precision": 0.4444444444444444,
+      "macro_recall": 0.5,
+      "macro_f1": 0.38888888888888884,
+      "brier": 0.7017410518686061,
+      "macro_average_precision": 0.5031746031746032,
+      "macro_roc_auc": 0.6166666666666667,
+      "confusion": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ]
+      ],
+      "classes": {
+        "low": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 2,
+          "average_precision": 0.26666666666666666,
+          "roc_auc": 0.39999999999999997
+        },
+        "medium": {
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3,
+          "average_precision": 0.6,
+          "roc_auc": 0.75
+        },
+        "high": {
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "support": 2,
+          "average_precision": 0.6428571428571428,
+          "roc_auc": 0.7000000000000001
+        }
+      }
+    }
+  }
+}

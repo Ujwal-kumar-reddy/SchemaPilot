@@ -1,0 +1,97 @@
+name: schemapilot-production
+
+x-backend-build: &backend-build
+  context: ./backend
+  args:
+    INSTALL_ML_RUNTIME: "false"
+
+services:
+  edge:
+    image: caddy:2.11-alpine
+    environment:
+      SCHEMAPILOT_HOST: ${SCHEMAPILOT_HOST:?Set the approved HTTPS hostname}
+    ports:
+      - "${SCHEMAPILOT_BIND:-0.0.0.0}:${SCHEMAPILOT_HTTP_PORT:-80}:80"
+      - "${SCHEMAPILOT_BIND:-0.0.0.0}:${SCHEMAPILOT_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - edge_data:/data
+      - edge_config:/config
+    networks:
+      gateway:
+        ipv4_address: 172.31.243.2
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build: ./frontend
+    networks: [gateway]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.50
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "busybox", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+  backend:
+    build: *backend-build
+    env_file: ${SCHEMAPILOT_ENV_FILE:-.env.production}
+    environment:
+      APP_ENVIRONMENT: production
+      AUTH_COOKIE_SECURE: "true"
+      FORWARDED_ALLOW_IPS: 172.31.243.2
+      ML_EXPERIMENTAL_ENABLED: "false"
+    networks: [gateway]
+    restart: unless-stopped
+    mem_limit: 768m
+    cpus: 1.50
+    pids_limit: 96
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=5).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 8
+
+  migrate:
+    profiles: [migration]
+    build: *backend-build
+    env_file: ${SCHEMAPILOT_MIGRATION_ENV_FILE:-.env.production.migrate}
+    environment:
+      APP_ENVIRONMENT: production
+      AUTH_COOKIE_SECURE: "true"
+      AUTH_ORIGINS: ${AUTH_ORIGINS:?Set the public HTTPS origin}
+    command: ["sh", "-c", "alembic upgrade head && alembic current --check-heads"]
+    networks: [gateway]
+    mem_limit: 384m
+    cpus: 1.00
+    pids_limit: 48
+    read_only: true
+    tmpfs: ["/tmp:size=32m,noexec,nosuid"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  gateway:
+    ipam:
+      config:
+        - subnet: 172.31.243.0/28
+
+volumes:
+  edge_data:
+  edge_config:

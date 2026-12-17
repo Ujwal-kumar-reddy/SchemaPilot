@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "schemapilot-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.16,<2",
+    "argon2-cffi>=25.1,<26",
+    "cryptography>=50,<51",
+    "email-validator>=2.2,<3",
+    "fastapi>=0.121,<1",
+    "httpx>=0.28,<1",
+    "networkx>=3.5,<4",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.10,<3",
+    "psycopg[binary]>=3.2,<4",
+    "reportlab>=4.4,<5",
+    "sqlalchemy>=2.0,<2.1",
+    "sqlglot>=29,<31",
+    "uvicorn>=0.38,<1",
+]
+
+[project.optional-dependencies]
+test = ["anyio>=4.1,<5", "pytest>=8.4,<10"]
+ml-runtime = ["numpy==2.2.6", "scipy==1.18.1", "scikit-learn==1.6.1", "joblib==1.6.0"]
+ml-train = [
+    "schemapilot-api[ml-runtime]",
+    "pandas==2.2.3",
+    "matplotlib==3.10.3",
+    "shap==0.47.2",
+    "numba==0.68.1",
+    "xgboost-cpu==3.0.2; platform_system == 'Linux' or (platform_system == 'Windows' and platform_machine == 'AMD64')",
+    "xgboost==3.0.2; platform_system != 'Linux' and (platform_system != 'Windows' or platform_machine != 'AMD64')",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.ml" = ["artifacts/*.json", "artifacts/*.joblib"]
+"app.investigation" = ["public_index.json"]
+"app.workspace" = ["artifacts/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

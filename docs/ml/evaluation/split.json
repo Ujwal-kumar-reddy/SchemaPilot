@@ -1,0 +1,106 @@
+{
+  "dataset_sha256": "1ea8aa97fa60608f16d6a86f8bad72154daffdd614dc786c08456deffd22d688",
+  "splits": {
+    "training": {
+      "ids": [
+        "profile-field",
+        "configured-flag",
+        "larger-handles",
+        "discard-preview",
+        "seed-locale",
+        "sandbox-retire",
+        "required-shared-code",
+        "drop-unused-index",
+        "new-child-schema",
+        "code-index-replacement",
+        "rolling-reader",
+        "mandatory-latitude",
+        "id-growth",
+        "bounded-description",
+        "partner-reference",
+        "session-retention",
+        "switch-cascade",
+        "replace-index",
+        "required-route",
+        "remove-customer-key",
+        "required-customer",
+        "role-identity",
+        "purge-cascade",
+        "deadline-index",
+        "mandatory-middle-name",
+        "date-loss",
+        "rewrite-window",
+        "remove-enforcement",
+        "cash-precision"
+      ],
+      "groups": [
+        "bounded-description",
+        "code-index-replacement",
+        "configured-flag",
+        "deadline-index",
+        "discard-preview",
+        "id-growth",
+        "mandatory-latitude",
+        "new-child-schema",
+        "partner-reference",
+        "purge-cascade",
+        "remove-enforcement",
+        "required-customer",
+        "role-identity",
+        "seed-locale"
+      ],
+      "class_support": {
+        "low": 10,
+        "medium": 9,
+        "high": 10
+      }
+    },
+    "validation": {
+      "ids": [
+        "helper-index",
+        "retained-check",
+        "signed-quota",
+        "index-load",
+        "reserve-names",
+        "narrow-identifiers",
+        "product-code"
+      ],
+      "groups": [
+        "helper-index",
+        "narrow-identifiers",
+        "retained-check"
+      ],
+      "class_support": {
+        "low": 2,
+        "medium": 3,
+        "high": 2
+      }
+    },
+    "test": {
+      "ids": [
+        "audit-table",
+        "nullable-bio",
+        "retained-default",
+        "nullable-price",
+        "departing-default",
+        "multi-profile",
+        "drop-order-data",
+        "retire-live-default",
+        "incompatible-bundle"
+      ],
+      "groups": [
+        "audit-table",
+        "departing-default",
+        "drop-order-data",
+        "incompatible-bundle",
+        "multi-profile",
+        "nullable-bio"
+      ],
+      "class_support": {
+        "low": 3,
+        "medium": 3,
+        "high": 3
+      }
+    }
+  }
+}

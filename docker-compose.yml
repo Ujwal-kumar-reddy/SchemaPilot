@@ -1,0 +1,94 @@
+name: schemapilot
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-schemapilot}
+      POSTGRES_USER: ${POSTGRES_USER:-schemapilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-schemapilot_local}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build: ./backend
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-schemapilot}
+      POSTGRES_USER: ${POSTGRES_USER:-schemapilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-schemapilot_local}
+      AUTH_COOKIE_SECURE: "${AUTH_COOKIE_SECURE:-false}"
+      AUTH_ORIGINS: "${AUTH_ORIGINS:-http://127.0.0.1:8080,http://localhost:8080,http://127.0.0.1:5173,http://localhost:5173}"
+      AUTH_SESSION_SECONDS: "${AUTH_SESSION_SECONDS:-43200}"
+      AUTH_RATE_WINDOW_SECONDS: "${AUTH_RATE_WINDOW_SECONDS:-900}"
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-}"
+      INGEST_MAX_FILE_BYTES: "${INGEST_MAX_FILE_BYTES:-1048576}"
+      INGEST_MAX_UPLOAD_BYTES: "${INGEST_MAX_UPLOAD_BYTES:-8388608}"
+      INGEST_MAX_EXPANDED_BYTES: "${INGEST_MAX_EXPANDED_BYTES:-16777216}"
+      INGEST_MAX_ENTRIES: "${INGEST_MAX_ENTRIES:-500}"
+      INGEST_MAX_RATIO: "${INGEST_MAX_RATIO:-100}"
+      INGEST_USER_MAX_REPOSITORIES: "${INGEST_USER_MAX_REPOSITORIES:-25}"
+      INGEST_USER_MAX_BYTES: "${INGEST_USER_MAX_BYTES:-104857600}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      GITHUB_CALLBACK_URL: "${GITHUB_CALLBACK_URL:-}"
+      GITHUB_TOKEN_KEY: "${GITHUB_TOKEN_KEY:-}"
+      ML_EXPERIMENTAL_ENABLED: "${ML_EXPERIMENTAL_ENABLED:-false}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-}"
+      GROQ_TIMEOUT_SECONDS: "${GROQ_TIMEOUT_SECONDS:-8}"
+      INVESTIGATION_PER_MINUTE: "${INVESTIGATION_PER_MINUTE:-3}"
+      INVESTIGATION_EMBEDDINGS: "${INVESTIGATION_EMBEDDINGS:-word-hash.v1}"
+      SANDBOX_PROVISION_DSN: "${SANDBOX_PROVISION_DSN:-}"
+      SANDBOX_EXECUTION_DSN: "${SANDBOX_EXECUTION_DSN:-}"
+    networks: [default, sandbox_private]
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=4).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  sandbox-db:
+    profiles: [sandbox]
+    build: ./sandbox
+    environment:
+      POSTGRES_DB: schemapilot_sandbox_control
+      POSTGRES_USER: sandbox_admin
+      POSTGRES_PASSWORD: "${SANDBOX_ADMIN_PASSWORD:-}"
+      SANDBOX_PROVISION_PASSWORD: "${SANDBOX_PROVISION_PASSWORD:-}"
+      SANDBOX_EXECUTION_PASSWORD: "${SANDBOX_EXECUTION_PASSWORD:-}"
+    command: ["postgres", "-c", "max_connections=18", "-c", "shared_buffers=32MB", "-c", "log_statement=none"]
+    networks: [sandbox_private]
+    tmpfs:
+      - /var/lib/postgresql/data:size=192m
+    cpus: 0.75
+    mem_limit: 256m
+    pids_limit: 64
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  sandbox_private:
+    internal: true
+
+volumes:
+  postgres_data:

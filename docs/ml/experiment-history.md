@@ -1,0 +1,11 @@
+# Phase 6.1 experiment history
+
+| Experiment | Question | Evidence and decision |
+| --- | --- | --- |
+| Refit the Phase 6 feature contract | Can the five model families reproduce a usable reference under grouped validation? | The decision tree, random forest and XGBoost each reached 0.389 validation macro F1 and detected one of two high-risk validation cases. Each made one high prediction. |
+| Add seven structural measurements offline | Do explicit table drops, required-default removals, known narrowings, constraint adds/removals, index adds and FK source-table counts resolve ambiguity? | Logistic validation F1 rose from 0.262 to 0.556, with high recall and precision both unchanged at 0.500. Grouped validation retained the extension for logistic only. It missed all eight high cases on the new stress holdout. |
+| Weight classifier fitting by inverse group size | Do repeated examples within a scenario group reduce coverage of other groups? | No family retained this variant. The weighted extension reduced XGBoost validation macro F1 from 0.389 to 0.167 and high recall from 0.500 to zero. Weighting targets group mass and can change effective class mass. All metrics use unweighted rows. |
+| Evaluate a high-review threshold | Does reviewing at lower high scores raise recall without excessive precision or F1 loss? | No threshold passed the grouped out-of-fold acceptance rule. All reported predictions use argmax. |
+| Lock and stress-test the selected family | Does the validation choice generalize to unseen migration mechanisms and rollout assumptions? | The simplest tied high-precision candidate was the decision tree. On the new cohort it caught four of eight high cases and flagged five low or medium cases as high. Keep all new candidates offline and the served release experimental. |
+
+The two authored corpora have different roles. Phase 6 supplies the original 29 training and 7 validation cases. The 9 disclosed Phase 6 holdout cases remain retired. Phase 6.1 adds only stress fixtures, with no new training labels. The source and cohort manifest was written before fitting and the selection manifest before stress scoring. [Cohort lock](reliability/cohort-lock.json) · [CV grids, fold memberships and all validation measurements](reliability/selection-lock.json) · [Holdout results, strata and predictions](reliability/results.json)

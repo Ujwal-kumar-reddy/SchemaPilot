@@ -1,0 +1,257 @@
+{
+  "rows": 45,
+  "features": 20,
+  "missing": {
+    "affected_tables": 0,
+    "removed_columns": 0,
+    "modified_columns": 0,
+    "added_columns": 0,
+    "removed_indexes": 0,
+    "modified_constraints": 0,
+    "affected_foreign_keys": 0,
+    "dependent_objects": 0,
+    "destructive_operations": 0,
+    "known_type_changes": 0,
+    "unresolved_type_comparisons": 0,
+    "tightened_nullability": 0,
+    "unresolved_nullability_comparisons": 0,
+    "removed_defaults": 0,
+    "required_columns_added": 0,
+    "contains_type_conversion": 0,
+    "contains_nullability_change": 0,
+    "backward_compatibility_signals": 0,
+    "structural_operations": 0,
+    "dependency_hops": 0
+  },
+  "class_distribution": {
+    "low": 15,
+    "medium": 15,
+    "high": 15
+  },
+  "provenance": {
+    "synthetic": 45
+  },
+  "constants": [
+    "unresolved_type_comparisons",
+    "unresolved_nullability_comparisons"
+  ],
+  "near_duplicates": {
+    "family": [
+      [
+        "profile-field",
+        "rolling-reader"
+      ]
+    ],
+    "shape": [
+      [
+        "discard-preview",
+        "session-retention"
+      ],
+      [
+        "reserve-names",
+        "product-code"
+      ]
+    ],
+    "vector": [
+      [
+        "profile-field",
+        "configured-flag",
+        "rolling-reader",
+        "rewrite-window"
+      ],
+      [
+        "larger-handles",
+        "bounded-description",
+        "date-loss",
+        "cash-precision"
+      ],
+      [
+        "nullable-bio",
+        "nullable-price"
+      ],
+      [
+        "discard-preview",
+        "sandbox-retire",
+        "session-retention",
+        "remove-customer-key"
+      ],
+      [
+        "helper-index",
+        "signed-quota",
+        "index-load",
+        "reserve-names",
+        "product-code"
+      ],
+      [
+        "required-shared-code",
+        "mandatory-latitude",
+        "mandatory-middle-name"
+      ],
+      [
+        "drop-unused-index",
+        "deadline-index"
+      ],
+      [
+        "retained-default",
+        "departing-default",
+        "retire-live-default"
+      ],
+      [
+        "code-index-replacement",
+        "replace-index"
+      ],
+      [
+        "switch-cascade",
+        "purge-cascade"
+      ],
+      [
+        "required-route",
+        "required-customer"
+      ]
+    ]
+  },
+  "exact_schema_duplicates": 0,
+  "nonzero_iqr_outliers": {
+    "affected_tables": 0,
+    "removed_columns": 0,
+    "modified_columns": 0,
+    "added_columns": 0,
+    "removed_indexes": 0,
+    "modified_constraints": 0,
+    "affected_foreign_keys": 0,
+    "dependent_objects": 0,
+    "destructive_operations": 0,
+    "known_type_changes": 0,
+    "unresolved_type_comparisons": 0,
+    "tightened_nullability": 0,
+    "unresolved_nullability_comparisons": 0,
+    "removed_defaults": 0,
+    "required_columns_added": 0,
+    "contains_type_conversion": 0,
+    "contains_nullability_change": 0,
+    "backward_compatibility_signals": 1,
+    "structural_operations": 0,
+    "dependency_hops": 0
+  },
+  "strong_correlations": [
+    [
+      "affected_foreign_keys",
+      "dependency_hops",
+      0.9138735334633754
+    ],
+    [
+      "dependent_objects",
+      "dependency_hops",
+      0.8843560151304033
+    ],
+    [
+      "known_type_changes",
+      "contains_type_conversion",
+      0.9964157590771977
+    ]
+  ],
+  "class_means": {
+    "affected_tables": {
+      "low": 1.0,
+      "medium": 1.0666666666666667,
+      "high": 1.0
+    },
+    "removed_columns": {
+      "low": 0.13333333333333333,
+      "medium": 0.06666666666666667,
+      "high": 0.3333333333333333
+    },
+    "modified_columns": {
+      "low": 0.3333333333333333,
+      "medium": 0.5333333333333333,
+      "high": 0.5333333333333333
+    },
+    "added_columns": {
+      "low": 0.4,
+      "medium": 0.2,
+      "high": 0.2
+    },
+    "removed_indexes": {
+      "low": 0.13333333333333333,
+      "medium": 0.06666666666666667,
+      "high": 0.06666666666666667
+    },
+    "modified_constraints": {
+      "low": 0.0,
+      "medium": 0.06666666666666667,
+      "high": 0.13333333333333333
+    },
+    "affected_foreign_keys": {
+      "low": 0.06666666666666667,
+      "medium": 0.2,
+      "high": 0.2
+    },
+    "dependent_objects": {
+      "low": 0.0,
+      "medium": 0.5333333333333333,
+      "high": 0.6666666666666666
+    },
+    "destructive_operations": {
+      "low": 0.3333333333333333,
+      "medium": 0.13333333333333333,
+      "high": 0.3333333333333333
+    },
+    "known_type_changes": {
+      "low": 0.06666666666666667,
+      "medium": 0.26666666666666666,
+      "high": 0.3333333333333333
+    },
+    "unresolved_type_comparisons": {
+      "low": 0.0,
+      "medium": 0.0,
+      "high": 0.0
+    },
+    "tightened_nullability": {
+      "low": 0.06666666666666667,
+      "medium": 0.13333333333333333,
+      "high": 0.13333333333333333
+    },
+    "unresolved_nullability_comparisons": {
+      "low": 0.0,
+      "medium": 0.0,
+      "high": 0.0
+    },
+    "removed_defaults": {
+      "low": 0.06666666666666667,
+      "medium": 0.06666666666666667,
+      "high": 0.13333333333333333
+    },
+    "required_columns_added": {
+      "low": 0.0,
+      "medium": 0.06666666666666667,
+      "high": 0.13333333333333333
+    },
+    "contains_type_conversion": {
+      "low": 0.06666666666666667,
+      "medium": 0.2,
+      "high": 0.26666666666666666
+    },
+    "contains_nullability_change": {
+      "low": 0.13333333333333333,
+      "medium": 0.2,
+      "high": 0.2
+    },
+    "backward_compatibility_signals": {
+      "low": 0.3333333333333333,
+      "medium": 0.6,
+      "high": 0.8
+    },
+    "structural_operations": {
+      "low": 1.0666666666666667,
+      "medium": 1.2666666666666666,
+      "high": 1.2666666666666666
+    },
+    "dependency_hops": {
+      "low": 0.0,
+      "medium": 0.2,
+      "high": 0.2
+    }
+  },
+  "independent_groups": 23,
+  "families": 44
+}

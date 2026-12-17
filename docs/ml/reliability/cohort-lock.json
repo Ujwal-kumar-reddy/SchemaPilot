@@ -1,0 +1,286 @@
+{
+  "version": "pg17-migration-stress.v1",
+  "cohort_sha256": "691b902658994ac59f5c5a99abfdb3887bbb903ffd95a9f604f15ad3ca6f1d1a",
+  "training": [
+    "bounded-description",
+    "cash-precision",
+    "code-index-replacement",
+    "configured-flag",
+    "date-loss",
+    "deadline-index",
+    "discard-preview",
+    "drop-unused-index",
+    "id-growth",
+    "larger-handles",
+    "mandatory-latitude",
+    "mandatory-middle-name",
+    "new-child-schema",
+    "partner-reference",
+    "profile-field",
+    "purge-cascade",
+    "remove-customer-key",
+    "remove-enforcement",
+    "replace-index",
+    "required-customer",
+    "required-route",
+    "required-shared-code",
+    "rewrite-window",
+    "role-identity",
+    "rolling-reader",
+    "sandbox-retire",
+    "seed-locale",
+    "session-retention",
+    "switch-cascade"
+  ],
+  "validation": [
+    "helper-index",
+    "index-load",
+    "narrow-identifiers",
+    "product-code",
+    "reserve-names",
+    "retained-check",
+    "signed-quota"
+  ],
+  "retired_holdout": [
+    "audit-table",
+    "departing-default",
+    "drop-order-data",
+    "incompatible-bundle",
+    "multi-profile",
+    "nullable-bio",
+    "nullable-price",
+    "retained-default",
+    "retire-live-default"
+  ],
+  "new_holdout": [
+    "staged-address",
+    "rename-live-column",
+    "extend-audit-chain",
+    "dual-cache-expansion",
+    "isolated-boolean-defaults",
+    "rename-index-and-key",
+    "widen-unread-counts",
+    "readonly-historical-swap",
+    "two-concurrent-lookups",
+    "atomic-index-double",
+    "staged-invariant-pair",
+    "enforce-regional-checks",
+    "catalog-bridge",
+    "live-fk-chain-removal",
+    "swap-key-cutover",
+    "widen-serial-chain",
+    "checked-reader-rename",
+    "nullable-managed-fk",
+    "lost-unique-lookup",
+    "paired-required-default-removal",
+    "contract-after-exports",
+    "circular-fk-introduction"
+  ],
+  "groups": {
+    "profile-field": "configured-flag",
+    "audit-table": "audit-table",
+    "configured-flag": "configured-flag",
+    "larger-handles": "bounded-description",
+    "nullable-bio": "nullable-bio",
+    "discard-preview": "discard-preview",
+    "seed-locale": "seed-locale",
+    "helper-index": "helper-index",
+    "sandbox-retire": "discard-preview",
+    "required-shared-code": "mandatory-latitude",
+    "drop-unused-index": "deadline-index",
+    "new-child-schema": "new-child-schema",
+    "retained-default": "departing-default",
+    "code-index-replacement": "code-index-replacement",
+    "retained-check": "retained-check",
+    "rolling-reader": "configured-flag",
+    "mandatory-latitude": "mandatory-latitude",
+    "signed-quota": "helper-index",
+    "index-load": "helper-index",
+    "nullable-price": "nullable-bio",
+    "id-growth": "id-growth",
+    "bounded-description": "bounded-description",
+    "reserve-names": "helper-index",
+    "partner-reference": "partner-reference",
+    "departing-default": "departing-default",
+    "session-retention": "discard-preview",
+    "switch-cascade": "purge-cascade",
+    "replace-index": "code-index-replacement",
+    "required-route": "required-customer",
+    "multi-profile": "multi-profile",
+    "drop-order-data": "drop-order-data",
+    "remove-customer-key": "discard-preview",
+    "narrow-identifiers": "narrow-identifiers",
+    "retire-live-default": "departing-default",
+    "required-customer": "required-customer",
+    "role-identity": "role-identity",
+    "purge-cascade": "purge-cascade",
+    "product-code": "helper-index",
+    "deadline-index": "deadline-index",
+    "mandatory-middle-name": "mandatory-latitude",
+    "date-loss": "bounded-description",
+    "rewrite-window": "configured-flag",
+    "remove-enforcement": "remove-enforcement",
+    "cash-precision": "bounded-description",
+    "incompatible-bundle": "incompatible-bundle",
+    "staged-address": "rename-live-column",
+    "rename-live-column": "rename-live-column",
+    "extend-audit-chain": "extend-audit-chain",
+    "dual-cache-expansion": "dual-cache-expansion",
+    "isolated-boolean-defaults": "isolated-boolean-defaults",
+    "rename-index-and-key": "rename-index-and-key",
+    "widen-unread-counts": "widen-unread-counts",
+    "readonly-historical-swap": "readonly-historical-swap",
+    "two-concurrent-lookups": "staged-invariant-pair",
+    "atomic-index-double": "atomic-index-double",
+    "staged-invariant-pair": "staged-invariant-pair",
+    "enforce-regional-checks": "enforce-regional-checks",
+    "catalog-bridge": "catalog-bridge",
+    "live-fk-chain-removal": "live-fk-chain-removal",
+    "swap-key-cutover": "swap-key-cutover",
+    "widen-serial-chain": "widen-serial-chain",
+    "checked-reader-rename": "checked-reader-rename",
+    "nullable-managed-fk": "nullable-managed-fk",
+    "lost-unique-lookup": "lost-unique-lookup",
+    "paired-required-default-removal": "paired-required-default-removal",
+    "contract-after-exports": "contract-after-exports",
+    "circular-fk-introduction": "circular-fk-introduction",
+    "unknown-history": "unknown-history",
+    "unknown-rename-lineage": "unknown-rename-lineage"
+  },
+  "quarantined": [],
+  "unresolved": [
+    "unknown-history",
+    "unknown-rename-lineage"
+  ],
+  "collisions": {
+    "family": [
+      [
+        "profile-field",
+        "rolling-reader"
+      ],
+      [
+        "staged-address",
+        "rename-live-column"
+      ]
+    ],
+    "shape": [
+      [
+        "discard-preview",
+        "session-retention"
+      ],
+      [
+        "reserve-names",
+        "product-code"
+      ]
+    ],
+    "vector": [
+      [
+        "profile-field",
+        "configured-flag",
+        "rolling-reader",
+        "rewrite-window"
+      ],
+      [
+        "larger-handles",
+        "bounded-description",
+        "date-loss",
+        "cash-precision"
+      ],
+      [
+        "nullable-bio",
+        "nullable-price"
+      ],
+      [
+        "discard-preview",
+        "sandbox-retire",
+        "session-retention",
+        "remove-customer-key"
+      ],
+      [
+        "helper-index",
+        "signed-quota",
+        "index-load",
+        "reserve-names",
+        "product-code"
+      ],
+      [
+        "required-shared-code",
+        "mandatory-latitude",
+        "mandatory-middle-name"
+      ],
+      [
+        "drop-unused-index",
+        "deadline-index"
+      ],
+      [
+        "retained-default",
+        "departing-default",
+        "retire-live-default"
+      ],
+      [
+        "code-index-replacement",
+        "replace-index"
+      ],
+      [
+        "switch-cascade",
+        "purge-cascade"
+      ],
+      [
+        "required-route",
+        "required-customer"
+      ],
+      [
+        "two-concurrent-lookups",
+        "staged-invariant-pair"
+      ]
+    ]
+  },
+  "stress_sources": {
+    "public_guidance_adaptation": 12,
+    "authored_fixture": 12
+  },
+  "protocol": "phase-6.1.v1",
+  "phase6_dataset_sha256": "1ea8aa97fa60608f16d6a86f8bad72154daffdd614dc786c08456deffd22d688",
+  "seed": 921,
+  "variants": [
+    "v1",
+    "extended",
+    "extended_group_weighted"
+  ],
+  "threshold_grid": [
+    0.2,
+    0.25,
+    0.3,
+    0.35
+  ],
+  "feature_order": [
+    "affected_tables",
+    "removed_columns",
+    "modified_columns",
+    "added_columns",
+    "removed_indexes",
+    "modified_constraints",
+    "affected_foreign_keys",
+    "dependent_objects",
+    "destructive_operations",
+    "known_type_changes",
+    "unresolved_type_comparisons",
+    "tightened_nullability",
+    "unresolved_nullability_comparisons",
+    "removed_defaults",
+    "required_columns_added",
+    "contains_type_conversion",
+    "contains_nullability_change",
+    "backward_compatibility_signals",
+    "structural_operations",
+    "dependency_hops",
+    "removed_tables",
+    "required_defaults_removed",
+    "known_narrowings",
+    "added_constraints",
+    "removed_constraints",
+    "added_indexes",
+    "distinct_fk_source_tables"
+  ],
+  "protocol_sha256": "95fe53d22e7e9e6d48078ab6654165dcfa02d604231c61c4cd51130463f56094"
+}

@@ -1,0 +1,1530 @@
+{
+  "dummy": {
+    "initial_validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "narrow-identifiers",
+          "group": "narrow-identifiers",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Stored identifiers exceed the integer limit, and range reduction is unacceptable.",
+          "rationale": "Existing required values cannot fit the proposed type.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "dependent_objects": 1,
+            "known_type_changes": 1,
+            "contains_type_conversion": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 2,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 2
+      }
+    },
+    "validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "narrow-identifiers",
+          "group": "narrow-identifiers",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Stored identifiers exceed the integer limit, and range reduction is unacceptable.",
+          "rationale": "Existing required values cannot fit the proposed type.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "dependent_objects": 1,
+            "known_type_changes": 1,
+            "contains_type_conversion": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3448275862068966,
+            "medium": 0.3103448275862069,
+            "high": 0.3448275862068966
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 2,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 2
+      }
+    },
+    "test": {
+      "misclassified": [
+        {
+          "id": "nullable-price",
+          "group": "nullable-bio",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "A new writer may send NULL, while a background export assumes a number. A rollout flag is available.",
+          "rationale": "Use the flag to sequence the consumers and writer.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "contains_nullability_change": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "departing-default",
+          "group": "departing-default",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "A paused worker omits channel and can be restarted after a compatible version is deployed.",
+          "rationale": "Explicit worker sequencing is required.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "multi-profile",
+          "group": "multi-profile",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "Older input is checked centrally. Existing nicknames and consent still require an audit and backfill.",
+          "rationale": "Address both data gates before deployment.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "known_type_changes": 1,
+            "tightened_nullability": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 2,
+            "structural_operations": 3
+          }
+        },
+        {
+          "id": "drop-order-data",
+          "group": "drop-order-data",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "Orders contains required records actively read by supported clients. No archive or replacement is available.",
+          "rationale": "Removal loses required records and breaks the current read path.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 3,
+            "destructive_operations": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "retire-live-default",
+          "group": "departing-default",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "Supported writers omit priority and cannot be upgraded before the cutover.",
+          "rationale": "Removal immediately breaks supported inserts.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "incompatible-bundle",
+          "group": "incompatible-bundle",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3333333333333333,
+            "medium": 0.3333333333333333,
+            "high": 0.3333333333333333
+          },
+          "scenario": "Older jobs omit stage and rely on the origin. Existing values include large identifiers and exact measurements.",
+          "rationale": "The bundle crosses several known client and data compatibility limits.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "dependent_objects": 1,
+            "destructive_operations": 1,
+            "known_type_changes": 2,
+            "tightened_nullability": 1,
+            "removed_defaults": 1,
+            "required_columns_added": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 4,
+            "structural_operations": 4
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 3,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 3
+      }
+    }
+  },
+  "logistic": {
+    "initial_validation": {
+      "misclassified": [
+        {
+          "id": "retained-check",
+          "group": "retained-check",
+          "actual": "low",
+          "predicted": "high",
+          "scores": {
+            "low": 0.40676444261317657,
+            "medium": 0.1267804110577209,
+            "high": 0.4664551463291026
+          },
+          "scenario": "Both readers and writers already support negative counters, and no other consumer uses the invariant.",
+          "rationale": "Relaxation is compatible with the supported clients.",
+          "signals": {
+            "affected_tables": 1,
+            "destructive_operations": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 1,
+      "high_false_negatives": 1,
+      "confusions": {
+        "low \u2192 high": 1,
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "validation": {
+      "misclassified": [
+        {
+          "id": "retained-check",
+          "group": "retained-check",
+          "actual": "low",
+          "predicted": "high",
+          "scores": {
+            "low": 0.40676444261317657,
+            "medium": 0.1267804110577209,
+            "high": 0.4664551463291026
+          },
+          "scenario": "Both readers and writers already support negative counters, and no other consumer uses the invariant.",
+          "rationale": "Relaxation is compatible with the supported clients.",
+          "signals": {
+            "affected_tables": 1,
+            "destructive_operations": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40979610372181646,
+            "medium": 0.38775890237223026,
+            "high": 0.20244499390595325
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 1,
+      "high_false_negatives": 1,
+      "confusions": {
+        "low \u2192 high": 1,
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "test": {
+      "misclassified": [
+        {
+          "id": "nullable-price",
+          "group": "nullable-bio",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4994253124947028,
+            "medium": 0.0755047484326934,
+            "high": 0.4250699390726039
+          },
+          "scenario": "A new writer may send NULL, while a background export assumes a number. A rollout flag is available.",
+          "rationale": "Use the flag to sequence the consumers and writer.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "contains_nullability_change": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "departing-default",
+          "group": "departing-default",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.46232061962140425,
+            "medium": 0.32769040884200923,
+            "high": 0.20998897153658658
+          },
+          "scenario": "A paused worker omits channel and can be restarted after a compatible version is deployed.",
+          "rationale": "Explicit worker sequencing is required.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "drop-order-data",
+          "group": "drop-order-data",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.48009545959358485,
+            "medium": 0.38103972232195127,
+            "high": 0.13886481808446385
+          },
+          "scenario": "Orders contains required records actively read by supported clients. No archive or replacement is available.",
+          "rationale": "Removal loses required records and breaks the current read path.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 3,
+            "destructive_operations": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "retire-live-default",
+          "group": "departing-default",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.46232061962140425,
+            "medium": 0.32769040884200923,
+            "high": 0.20998897153658658
+          },
+          "scenario": "Supported writers omit priority and cannot be upgraded before the cutover.",
+          "rationale": "Removal immediately breaks supported inserts.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "incompatible-bundle",
+          "group": "incompatible-bundle",
+          "actual": "high",
+          "predicted": "medium",
+          "scores": {
+            "low": 0.013748724214837232,
+            "medium": 0.8993349648097055,
+            "high": 0.08691631097545732
+          },
+          "scenario": "Older jobs omit stage and rely on the origin. Existing values include large identifiers and exact measurements.",
+          "rationale": "The bundle crosses several known client and data compatibility limits.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "dependent_objects": 1,
+            "destructive_operations": 1,
+            "known_type_changes": 2,
+            "tightened_nullability": 1,
+            "removed_defaults": 1,
+            "required_columns_added": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 4,
+            "structural_operations": 4
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 3,
+      "confusions": {
+        "medium \u2192 low": 2,
+        "high \u2192 low": 2,
+        "high \u2192 medium": 1
+      }
+    }
+  },
+  "tree": {
+    "initial_validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5,
+            "medium": 0.25,
+            "high": 0.25
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5,
+            "medium": 0.25,
+            "high": 0.25
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5,
+            "medium": 0.25,
+            "high": 0.25
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5,
+            "medium": 0.25,
+            "high": 0.25
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 1,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6,
+            "medium": 0.2,
+            "high": 0.2
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6,
+            "medium": 0.2,
+            "high": 0.2
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6,
+            "medium": 0.2,
+            "high": 0.2
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6,
+            "medium": 0.2,
+            "high": 0.2
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 1,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "test": {
+      "misclassified": [
+        {
+          "id": "nullable-price",
+          "group": "nullable-bio",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4444444444444444,
+            "medium": 0.2962962962962963,
+            "high": 0.25925925925925924
+          },
+          "scenario": "A new writer may send NULL, while a background export assumes a number. A rollout flag is available.",
+          "rationale": "Use the flag to sequence the consumers and writer.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "contains_nullability_change": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "departing-default",
+          "group": "departing-default",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4444444444444444,
+            "medium": 0.2962962962962963,
+            "high": 0.25925925925925924
+          },
+          "scenario": "A paused worker omits channel and can be restarted after a compatible version is deployed.",
+          "rationale": "Explicit worker sequencing is required.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "multi-profile",
+          "group": "multi-profile",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4444444444444444,
+            "medium": 0.2962962962962963,
+            "high": 0.25925925925925924
+          },
+          "scenario": "Older input is checked centrally. Existing nicknames and consent still require an audit and backfill.",
+          "rationale": "Address both data gates before deployment.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "known_type_changes": 1,
+            "tightened_nullability": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 2,
+            "structural_operations": 3
+          }
+        },
+        {
+          "id": "drop-order-data",
+          "group": "drop-order-data",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4444444444444444,
+            "medium": 0.2962962962962963,
+            "high": 0.25925925925925924
+          },
+          "scenario": "Orders contains required records actively read by supported clients. No archive or replacement is available.",
+          "rationale": "Removal loses required records and breaks the current read path.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 3,
+            "destructive_operations": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "retire-live-default",
+          "group": "departing-default",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4444444444444444,
+            "medium": 0.2962962962962963,
+            "high": 0.25925925925925924
+          },
+          "scenario": "Supported writers omit priority and cannot be upgraded before the cutover.",
+          "rationale": "Removal immediately breaks supported inserts.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "incompatible-bundle",
+          "group": "incompatible-bundle",
+          "actual": "high",
+          "predicted": "medium",
+          "scores": {
+            "low": 0.0,
+            "medium": 0.5,
+            "high": 0.5
+          },
+          "scenario": "Older jobs omit stage and rely on the origin. Existing values include large identifiers and exact measurements.",
+          "rationale": "The bundle crosses several known client and data compatibility limits.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "dependent_objects": 1,
+            "destructive_operations": 1,
+            "known_type_changes": 2,
+            "tightened_nullability": 1,
+            "removed_defaults": 1,
+            "required_columns_added": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 4,
+            "structural_operations": 4
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 3,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 2,
+        "high \u2192 medium": 1
+      }
+    }
+  },
+  "forest": {
+    "initial_validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6167857142857142,
+            "medium": 0.16192460317460317,
+            "high": 0.2212896825396825
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6167857142857142,
+            "medium": 0.16192460317460317,
+            "high": 0.2212896825396825
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6167857142857142,
+            "medium": 0.16192460317460317,
+            "high": 0.2212896825396825
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6167857142857142,
+            "medium": 0.16192460317460317,
+            "high": 0.2212896825396825
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 1,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4839963764592248,
+            "medium": 0.24121960440516937,
+            "high": 0.27478401913560574
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4839963764592248,
+            "medium": 0.24121960440516937,
+            "high": 0.27478401913560574
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4839963764592248,
+            "medium": 0.24121960440516937,
+            "high": 0.27478401913560574
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.4839963764592248,
+            "medium": 0.24121960440516937,
+            "high": 0.27478401913560574
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 1,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "test": {
+      "misclassified": [
+        {
+          "id": "nullable-price",
+          "group": "nullable-bio",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.40490617884020424,
+            "medium": 0.3076280137508179,
+            "high": 0.28746580740897776
+          },
+          "scenario": "A new writer may send NULL, while a background export assumes a number. A rollout flag is available.",
+          "rationale": "Use the flag to sequence the consumers and writer.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "contains_nullability_change": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "departing-default",
+          "group": "departing-default",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3526757545274503,
+            "medium": 0.324689515237284,
+            "high": 0.3226347302352655
+          },
+          "scenario": "A paused worker omits channel and can be restarted after a compatible version is deployed.",
+          "rationale": "Explicit worker sequencing is required.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "multi-profile",
+          "group": "multi-profile",
+          "actual": "medium",
+          "predicted": "high",
+          "scores": {
+            "low": 0.24239658358951827,
+            "medium": 0.31721031796303517,
+            "high": 0.44039309844744634
+          },
+          "scenario": "Older input is checked centrally. Existing nicknames and consent still require an audit and backfill.",
+          "rationale": "Address both data gates before deployment.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "known_type_changes": 1,
+            "tightened_nullability": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 2,
+            "structural_operations": 3
+          }
+        },
+        {
+          "id": "drop-order-data",
+          "group": "drop-order-data",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.47424911245918444,
+            "medium": 0.25275499860215145,
+            "high": 0.2729958889386637
+          },
+          "scenario": "Orders contains required records actively read by supported clients. No archive or replacement is available.",
+          "rationale": "Removal loses required records and breaks the current read path.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 3,
+            "destructive_operations": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "retire-live-default",
+          "group": "departing-default",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.3526757545274503,
+            "medium": 0.324689515237284,
+            "high": 0.3226347302352655
+          },
+          "scenario": "Supported writers omit priority and cannot be upgraded before the cutover.",
+          "rationale": "Removal immediately breaks supported inserts.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 1,
+      "high_false_negatives": 2,
+      "confusions": {
+        "medium \u2192 low": 2,
+        "medium \u2192 high": 1,
+        "high \u2192 low": 2
+      }
+    }
+  },
+  "xgboost": {
+    "initial_validation": {
+      "misclassified": [
+        {
+          "id": "retained-check",
+          "group": "retained-check",
+          "actual": "low",
+          "predicted": "high",
+          "scores": {
+            "low": 0.26181650161743164,
+            "medium": 0.04196493327617645,
+            "high": 0.6962185502052307
+          },
+          "scenario": "Both readers and writers already support negative counters, and no other consumer uses the invariant.",
+          "rationale": "Relaxation is compatible with the supported clients.",
+          "signals": {
+            "affected_tables": 1,
+            "destructive_operations": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.668426513671875,
+            "medium": 0.21284019947052002,
+            "high": 0.11873330175876617
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.668426513671875,
+            "medium": 0.21284019947052002,
+            "high": 0.11873330175876617
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.668426513671875,
+            "medium": 0.21284019947052002,
+            "high": 0.11873330175876617
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.668426513671875,
+            "medium": 0.21284019947052002,
+            "high": 0.11873330175876617
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 1,
+      "high_false_negatives": 1,
+      "confusions": {
+        "low \u2192 high": 1,
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "validation": {
+      "misclassified": [
+        {
+          "id": "signed-quota",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5822027921676636,
+            "medium": 0.2887052893638611,
+            "high": 0.12909191846847534
+          },
+          "scenario": "Historical negatives are uncertain and the expensive audit can occur ahead of rollout.",
+          "rationale": "Prevalidate stored rows and stage enforcement.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "index-load",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5822027921676636,
+            "medium": 0.2887052893638611,
+            "high": 0.12909191846847534
+          },
+          "scenario": "Sustained write traffic and a sizable table. Concurrent creation is possible but needs capacity checks.",
+          "rationale": "Index work requires an operational plan.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "reserve-names",
+          "group": "helper-index",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5822027921676636,
+            "medium": 0.2887052893638611,
+            "high": 0.12909191846847534
+          },
+          "scenario": "Some duplicates may exist. Owners can merge them before adding uniqueness.",
+          "rationale": "Deduplication and validation are prerequisites.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "product-code",
+          "group": "helper-index",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5822027921676636,
+            "medium": 0.2887052893638611,
+            "high": 0.12909191846847534
+          },
+          "scenario": "Duplicate SKUs are intentionally retained by business rules.",
+          "rationale": "The new uniqueness conflicts with valid data and ongoing writes.",
+          "signals": {
+            "affected_tables": 1,
+            "structural_operations": 1
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 1,
+      "confusions": {
+        "medium \u2192 low": 3,
+        "high \u2192 low": 1
+      }
+    },
+    "test": {
+      "misclassified": [
+        {
+          "id": "nullable-price",
+          "group": "nullable-bio",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.6809338927268982,
+            "medium": 0.1484750360250473,
+            "high": 0.17059104144573212
+          },
+          "scenario": "A new writer may send NULL, while a background export assumes a number. A rollout flag is available.",
+          "rationale": "Use the flag to sequence the consumers and writer.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "contains_nullability_change": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "departing-default",
+          "group": "departing-default",
+          "actual": "medium",
+          "predicted": "low",
+          "scores": {
+            "low": 0.37056204676628113,
+            "medium": 0.27284547686576843,
+            "high": 0.35659244656562805
+          },
+          "scenario": "A paused worker omits channel and can be restarted after a compatible version is deployed.",
+          "rationale": "Explicit worker sequencing is required.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "drop-order-data",
+          "group": "drop-order-data",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.5053730607032776,
+            "medium": 0.2482791393995285,
+            "high": 0.24634778499603271
+          },
+          "scenario": "Orders contains required records actively read by supported clients. No archive or replacement is available.",
+          "rationale": "Removal loses required records and breaks the current read path.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 3,
+            "destructive_operations": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "retire-live-default",
+          "group": "departing-default",
+          "actual": "high",
+          "predicted": "low",
+          "scores": {
+            "low": 0.37056204676628113,
+            "medium": 0.27284547686576843,
+            "high": 0.35659244656562805
+          },
+          "scenario": "Supported writers omit priority and cannot be upgraded before the cutover.",
+          "rationale": "Removal immediately breaks supported inserts.",
+          "signals": {
+            "affected_tables": 1,
+            "modified_columns": 1,
+            "removed_defaults": 1,
+            "backward_compatibility_signals": 1,
+            "structural_operations": 1
+          }
+        },
+        {
+          "id": "incompatible-bundle",
+          "group": "incompatible-bundle",
+          "actual": "high",
+          "predicted": "medium",
+          "scores": {
+            "low": 0.054193343967199326,
+            "medium": 0.49756962060928345,
+            "high": 0.44823700189590454
+          },
+          "scenario": "Older jobs omit stage and rely on the origin. Existing values include large identifiers and exact measurements.",
+          "rationale": "The bundle crosses several known client and data compatibility limits.",
+          "signals": {
+            "affected_tables": 1,
+            "removed_columns": 1,
+            "modified_columns": 2,
+            "added_columns": 1,
+            "dependent_objects": 1,
+            "destructive_operations": 1,
+            "known_type_changes": 2,
+            "tightened_nullability": 1,
+            "removed_defaults": 1,
+            "required_columns_added": 1,
+            "contains_type_conversion": 1,
+            "contains_nullability_change": 1,
+            "backward_compatibility_signals": 4,
+            "structural_operations": 4
+          }
+        }
+      ],
+      "high_false_positives": 0,
+      "high_false_negatives": 3,
+      "confusions": {
+        "medium \u2192 low": 2,
+        "high \u2192 low": 2,
+        "high \u2192 medium": 1
+      }
+    }
+  }
+}
